@@ -22,7 +22,8 @@ serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
 
   try {
-    const { name, companyName, email, phone, message } = await req.json();
+    const { name, companyName, email, phone, message, produto } = await req.json();
+    const produtoNome = String(produto || "ProdOS").slice(0, 60);
     if (!name || !email) {
       return new Response(JSON.stringify({ error: "Nome e e-mail sao obrigatorios" }), { status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" } });
     }
@@ -41,13 +42,13 @@ serve(async (req) => {
 
     const { data: opportunity } = await supabase.from("opportunities").insert({
       company_id: superAdmin.company_id,
-      title: `Demo: ${companyName || name}`,
+      title: `Demo ${produtoNome}: ${companyName || name}`,
       stage_id: firstStage?.id ?? null,
       estimated_value: 0,
     }).select("id").single();
 
     if (opportunity) {
-      const noteParts = [`Solicitou demonstracao pelo site.`, `Contato: ${email}${phone ? " / " + phone : ""}`];
+      const noteParts = [`Solicitou demonstracao do ${produtoNome} pelo site.`, `Contato: ${email}${phone ? " / " + phone : ""}`];
       if (message) noteParts.push(`Mensagem: ${message}`);
       await supabase.from("opportunity_interactions").insert({
         company_id: superAdmin.company_id,
@@ -64,8 +65,8 @@ serve(async (req) => {
         body: JSON.stringify({
           from: "ProdOS <naoresponda@prodos.app.br>",
           to: [superAdmin.email],
-          subject: `Novo pedido de demonstracao: ${companyName || name}`,
-          html: `<p><strong>${name}</strong>${companyName ? ` (${companyName})` : ""} pediu uma demonstracao do ProdOS.</p><p>E-mail: ${email}${phone ? `<br>Telefone: ${phone}` : ""}</p>${message ? `<p>Mensagem: ${message}</p>` : ""}<p>Ja registramos como oportunidade no seu Kanban.</p>`,
+          subject: `Novo pedido de demonstracao ${produtoNome}: ${companyName || name}`,
+          html: `<p><strong>${name}</strong>${companyName ? ` (${companyName})` : ""} pediu uma demonstracao do ${produtoNome}.</p><p>E-mail: ${email}${phone ? `<br>Telefone: ${phone}` : ""}</p>${message ? `<p>Mensagem: ${message}</p>` : ""}<p>Ja registramos como oportunidade no seu Kanban.</p>`,
         }),
       });
     }
