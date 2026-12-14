@@ -3,12 +3,14 @@ import { useSearchParams } from "react-router-dom";
 import { supabase } from "../lib/supabaseClient";
 import logoProdos from "../assets/logo-full.png";
 import logoProdlog from "../assets/brands/prodlog-logo.svg";
+import logoEmbarque from "../assets/brands/embarque-logo.svg";
 import logoProdpersonal from "../assets/brands/prodpersonal-logo.svg";
 
 const BRANDS = {
   prodos: { name: "ProdOS", logo: logoProdos, accent: "#2563EB", question: "Quer ver o ProdOS funcionando?" },
   prodlog: { name: "ProdLog", logo: logoProdlog, accent: "#2563EB", question: "Quer ver o ProdLog funcionando?" },
-  prodpersonal: { name: "ProdPersonal", logo: logoProdpersonal, accent: "#4FAE7E", question: "Quer ver o ProdPersonal funcionando?" },
+  embarque: { name: "ProdOS Embarque", logo: logoEmbarque, accent: "#c2570c", question: "Quer ver o ProdOS Embarque funcionando?" },
+  prodpersonal: { name: "ProdPersonal", logo: logoProdpersonal, accent: "#2f7d57", question: "Quer ver o ProdPersonal funcionando?" },
 };
 
 /**
@@ -37,7 +39,7 @@ export default function SolicitarDemoPage() {
     setSending(true);
 
     const { data, error } = await supabase.functions.invoke("submit-demo-request", {
-      body: { name, companyName, email, phone, message, produto: brand.name },
+      body: { name, companyName, email, phone, message, produto: brand.name, produtoKey: BRANDS[produto] ? produto : "prodos" },
     });
 
     if (error || data?.error) {
